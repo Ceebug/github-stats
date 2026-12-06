@@ -187,7 +187,7 @@ fn getBasicInfo(client: *HttpClient, arena: *std.heap.ArenaAllocator) !struct {
         struct { data: struct { viewer: struct {
             login: []const u8,
             name: ?[]const u8,
-            organizations: struct { nodes: []struct { login: []const u8 } },
+            organizations: ?struct { nodes: ?[]struct { login: []const u8 } = null } = null,
             contributionsCollection: struct {
                 contributionYears: []u32,
             },
@@ -228,12 +228,20 @@ fn getBasicInfo(client: *HttpClient, arena: *std.heap.ArenaAllocator) !struct {
         );
     }
 
+    const organization_count = if (parsed.organizations) |organizations_response|
+        if (organizations_response.nodes) |nodes| nodes.len else 0
+    else
+        0;
     const organizations = try arena.allocator().alloc(
         []const u8,
-        parsed.organizations.nodes.len,
+        organization_count,
     );
-    for (parsed.organizations.nodes, organizations) |organization, *login| {
-        login.* = organization.login;
+    if (parsed.organizations) |organizations_response| {
+        if (organizations_response.nodes) |nodes| {
+            for (nodes, organizations) |organization, *login| {
+                login.* = organization.login;
+            }
+        }
     }
 
     return .{
