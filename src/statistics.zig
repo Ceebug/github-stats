@@ -166,9 +166,6 @@ fn getBasicInfo(client: *HttpClient, arena: *std.heap.ArenaAllocator) !struct {
         \\  viewer {
         \\    login
         \\    name
-        \\    organizations(first: 100) {
-        \\      nodes { login }
-        \\    }
         \\    contributionsCollection {
         \\      contributionYears
         \\    }
@@ -187,7 +184,6 @@ fn getBasicInfo(client: *HttpClient, arena: *std.heap.ArenaAllocator) !struct {
         struct { data: struct { viewer: struct {
             login: []const u8,
             name: ?[]const u8,
-            organizations: ?struct { nodes: ?[]struct { login: []const u8 } = null } = null,
             contributionsCollection: struct {
                 contributionYears: []u32,
             },
@@ -228,20 +224,31 @@ fn getBasicInfo(client: *HttpClient, arena: *std.heap.ArenaAllocator) !struct {
         );
     }
 
-    const organization_count = if (parsed.organizations) |organizations_response|
-        if (organizations_response.nodes) |nodes| nodes.len else 0
-    else
-        0;
-    const organizations = try arena.allocator().alloc(
-        []const u8,
-        organization_count,
-    );
-    if (parsed.organizations) |organizations_response| {
-        if (organizations_response.nodes) |nodes| {
-            for (nodes, organizations) |organization, *login| {
-                login.* = organization.login;
-            }
+    // Fetch organizations separately so a missing read:org permission does not
+    // prevent personal statistics from being generated.
+    const organization_response =
+        try client.rest("https://api.github.com/user/orgs?per_page=100");
+    defer client.allocator.free(organization_response.body);
+    var organizations: [][]const u8 = &.{};
+    if (organization_response.status == .ok) {
+        const parsed_organizations = try std.json.parseFromSliceLeaky(
+            []struct { login: []const u8 },
+            arena.allocator(),
+            organization_response.body,
+            .{ .ignore_unknown_fields = true, .allocate = .alloc_always },
+        );
+        organizations = try arena.allocator().alloc(
+            []const u8,
+            parsed_organizations.len,
+        );
+        for (parsed_organizations, organizations) |organization, *login| {
+            login.* = organization.login;
         }
+    } else {
+        std.log.warn(
+            "Failed to get organizations ({?s}). Token may be missing read:org permission.",
+            .{organization_response.status.phrase()},
+        );
     }
 
     return .{
