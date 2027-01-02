@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> This is **not** my own project, it is technically a copy of Jstrieb's [Github Stats](https://github.com/jstrieb/github-stats) project, according to the docs there I am not meant to fork it, so therefore I havent
+
 # [GitHub Stats Visualization](https://github.com/jstrieb/github-stats)
 
 <!--
