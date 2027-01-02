@@ -1,6 +1,6 @@
 > [!IMPORTANT]
 > - This is **not** my own project, it is a copy of Jstrieb's [Github Stats](https://github.com/jstrieb/github-stats) project
->    - According to the docs there I am not meant to fork it, so therefore I havent
+>    - According to the docs there I am not meant to fork it, so therefore I havent ([Source](https://github.com/jstrieb/github-stats#installation))
 > - This repo also has some slight changes to the original project's code to fix bugs, change colors, ect.
 
 Anyways, below you can find the actual README
