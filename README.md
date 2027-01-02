@@ -1,5 +1,11 @@
 > [!IMPORTANT]
-> This is **not** my own project, it is technically a copy of Jstrieb's [Github Stats](https://github.com/jstrieb/github-stats) project, according to the docs there I am not meant to fork it, so therefore I havent
+> - This is **not** my own project, it is a copy of Jstrieb's [Github Stats](https://github.com/jstrieb/github-stats) project
+>    - According to the docs there I am not meant to fork it, so therefore I havent
+> - This repo also has some slight changes to the original project's code to fix bugs, change colors, ect.
+
+Anyways, below you can find the actual README
+
+---
 
 # [GitHub Stats Visualization](https://github.com/jstrieb/github-stats)
 
